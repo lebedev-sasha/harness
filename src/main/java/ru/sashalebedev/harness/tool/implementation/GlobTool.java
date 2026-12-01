@@ -66,6 +66,10 @@ public class GlobTool implements Tool<GlobTool.Input> {
             return ToolResult.error(e.getMessage());
         }
 
+        if (!Files.isDirectory(root)) {
+            return ToolResult.error("папка не найдена: " + input.path());
+        }
+
         PathMatcher matcher;
 
         try {
@@ -88,14 +92,14 @@ public class GlobTool implements Tool<GlobTool.Input> {
         }
 
         if (found.isEmpty()) {
-            return ToolResult.error("Ничего не найдено по шаблону " + input.pattern());
+            return ToolResult.ok("ничего не найдено по шаблону " + input.pattern());
         }
 
         StringBuilder out = new StringBuilder();
         found.stream().limit(MAX_RESULTS).forEach(path -> out.append(workspaceGuard.relativize(path)).append('\n'));
 
         if (found.size() > MAX_RESULTS) {
-            out.append("...показаны первые %d совпадений, уточни шаблон".formatted(MAX_RESULTS));
+            out.append("… показаны первые %d совпадений, уточни шаблон".formatted(MAX_RESULTS));
         }
 
         return ToolResult.ok(out.toString());

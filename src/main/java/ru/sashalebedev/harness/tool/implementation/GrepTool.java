@@ -43,8 +43,7 @@ public class GrepTool implements Tool<GrepTool.Input> {
     public String description() {
         return """
                 Searches inside files with a regular expression. Use this when you know
-                what the code says but not which file says it. To find a file by its name,
-                use Glob instead.
+                what the code says but not which file says it.
                 
                 Usage:
                 - Output modes: FILES_WITH_MATCHES lists paths (default), CONTENT shows matching
@@ -117,13 +116,13 @@ public class GrepTool implements Tool<GrepTool.Input> {
         int shown = 0;
         for (Path file : files) {
             List<String> lines = lines(file);
-            for (int i = 0; i < lines.size(); i++) {
+            for (int i = 0; i < lines.size() && shown < MAX_MATCHES; i++) {
                 if (regex.matcher(lines.get(i)).find()) {
                     out.append("%s:%d:%s%n".formatted(workspaceGuard.relativize(file), i + 1, lines.get(i).strip()));
                     shown++;
                 }
                 if (shown >= MAX_MATCHES) {
-                    out.append("...показаны первые %d совпадений, уточни шаблон".formatted(MAX_MATCHES));
+                    out.append("... показаны первые %d совпадений, уточни шаблон".formatted(MAX_MATCHES));
                     break;
                 }
             }
@@ -135,6 +134,7 @@ public class GrepTool implements Tool<GrepTool.Input> {
     private ToolResult renderCounts(List<Path> files, Pattern regex, String pattern) {
         List<String> rows = new ArrayList<>();
         long total = 0;
+
         for (Path file : files) {
             long count = lines(file).stream()
                     .filter(line -> regex.matcher(line).find())
@@ -144,12 +144,12 @@ public class GrepTool implements Tool<GrepTool.Input> {
                 total += count;
             }
         }
-
-        if (rows.isEmpty()) {
+        if(rows.isEmpty()){
             return nothingFound(pattern);
         }
 
-        rows.add("всего совпадений %d в %d файлах".formatted(total, rows.size()));
+        rows.add("всего совпадений: %d в %d файлах".formatted(total, rows.size()));
+
         return ToolResult.ok(String.join("\n", rows));
     }
 
