@@ -4,6 +4,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 import ru.sashalebedev.harness.tool.Tool;
+import ru.sashalebedev.harness.tool.ToolContext;
 import ru.sashalebedev.harness.tool.ToolResult;
 import ru.sashalebedev.harness.tool.WorkspaceGuard;
 
@@ -60,7 +61,7 @@ public class GrepTool implements Tool<GrepTool.Input> {
     }
 
     @Override
-    public ToolResult call(GrepTool.Input input) {
+    public ToolResult call(GrepTool.Input input, ToolContext context) {
         if (input.pattern == null || input.pattern.isBlank()) {
             return ToolResult.error("не указан шаблон поиска: заполни поле pattern - например \"@Test\" или \"class .*Tool\"");
         }

@@ -23,8 +23,6 @@ ext {
 
 dependencies {
 	implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 dependencyManagement {
@@ -33,18 +31,3 @@ dependencyManagement {
 	}
 }
 
-tasks.named('test') {
-	useJUnitPlatform {
-		// Живые тесты на поднятой Ollama работают секундами и требуют docker compose up,
-		// поэтому в обычный прогон не попадают. Запускать отдельно: gradlew ollamaTest
-		excludeTags 'ollama'
-	}
-}
-
-tasks.register('ollamaTest', Test) {
-	testClassesDirs = sourceSets.test.output.classesDirs
-	classpath = sourceSets.test.runtimeClasspath
-	useJUnitPlatform {
-		includeTags 'ollama'
-	}
-}

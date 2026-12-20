@@ -26,8 +26,11 @@ public class ToolRegistry {
 
     private final JsonHelper json = new JsonHelper();
 
-    public ToolRegistry(List<Tool<?>> tools, ApplicationEventPublisher publisher) {
+    private final ToolContext context;
+
+    public ToolRegistry(List<Tool<?>> tools, ApplicationEventPublisher publisher, FileStateCache fileStateCache) {
         this.publisher = publisher;
+        this.context = new ToolContext(fileStateCache);
         for (Tool<?> tool : tools) {
             Tool<?> clash = byName.put(tool.name(), tool);
             if (clash != null) {
@@ -73,7 +76,7 @@ public class ToolRegistry {
         }
 
         try {
-            return tool.call(input);
+            return tool.call(input, context);
         } catch (Exception e) {
             return ToolResult.error("%s упал: %s".formatted(tool.name(), e));
         }

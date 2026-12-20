@@ -4,6 +4,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 import ru.sashalebedev.harness.tool.Tool;
+import ru.sashalebedev.harness.tool.ToolContext;
 import ru.sashalebedev.harness.tool.ToolResult;
 import ru.sashalebedev.harness.tool.WorkspaceGuard;
 
@@ -76,7 +77,7 @@ public class FileReadTool implements Tool<FileReadTool.Input> {
     }
 
     @Override
-    public ToolResult call(Input input) {
+    public ToolResult call(Input input, ToolContext context) {
         Path pathToFile;
 
         try {
@@ -100,6 +101,8 @@ public class FileReadTool implements Tool<FileReadTool.Input> {
         } catch (IOException e) {
             return ToolResult.error("не удалось прочитать %s: %s".formatted(input.filePath(), e.getMessage()));
         }
+
+        context.readFileState().remember(pathToFile);
 
         if (lines.isEmpty()) {
             return ToolResult.ok("файл пустой");

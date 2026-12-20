@@ -12,7 +12,7 @@ public interface Tool<I> {
 
     Class<I> inputType();
 
-    ToolResult call(I input);
+    ToolResult call(I input, ToolContext context);
 
     default boolean isReadOnly() { return true; }
 
