@@ -23,6 +23,10 @@ public class DemoRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println(agent.run("В классе TargetPractice не реализован метод packageOf. Найди файл, прочитай его и реализуй этот метод."));
+        //System.out.println(agent.run("В классе TargetPractice не реализован метод packageOf. Найди файл, прочитай его и реализуй этот метод."));
+        //System.out.println(agent.run("Заведи в пакете ru.sashalebedev.harness.demo новый класс с именем SourceLocation, в котором два поля: packageName - имя пакета, className - имя класса без расширения. Затем поменяй сам метод packageOf так, чтобы он возвращал SourceLocation вместо строки. Второй метод не заводи, меняй существующий."));
+        System.out.println(agent.run("""
+                                     На какой ветке git мы сейчас работаем и есть ли незакоммиченные изменения?
+                                     И что это вообще за проект? Ответь коротко."""));
     }
 }

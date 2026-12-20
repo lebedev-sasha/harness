@@ -10,6 +10,7 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import ru.sashalebedev.harness.agent.event.AgentEvent;
+import ru.sashalebedev.harness.context.ContextManager;
 import ru.sashalebedev.harness.tool.SpringAiToolAdapter;
 import ru.sashalebedev.harness.tool.ToolRegistry;
 import ru.sashalebedev.harness.tool.ToolResult;
@@ -22,15 +23,6 @@ import java.util.List;
 @Service
 public class Agent {
 
-    private static final String SYSTEM_PROMPT = """
-            You are Harness, a coding agent that works in a local repository.
-            
-            You have tools for inspecting the project. Use them instead of guessing:
-            if the user asks about a file, read it first, then answer from what you read.
-            Never claim you have seen a file that you did not read with a tool.
-            
-            Answer concisely.""";
-
     private final ApplicationEventPublisher publisher;
 
     private final ToolRegistry toolRegistry;
@@ -39,7 +31,7 @@ public class Agent {
 
     private final AgentProperties agentProperties;
 
-    private Conversation conversation = new Conversation(SYSTEM_PROMPT);
+    private final Conversation conversation;
 
 
     public Conversation conversation() {
@@ -53,12 +45,13 @@ public class Agent {
         return chatModel.getOptions().getModel();
     }
 
-    public Agent(ChatModel chatModel, ApplicationEventPublisher publisher, ToolRegistry toolRegistry, SpringAiToolAdapter springAiToolAdapter, AgentProperties agentProperties) {
+    public Agent(ChatModel chatModel, ApplicationEventPublisher publisher, ToolRegistry toolRegistry, SpringAiToolAdapter springAiToolAdapter, AgentProperties agentProperties, ContextManager contextManager) {
         this.chatModel = chatModel;
         this.publisher = publisher;
         this.toolRegistry = toolRegistry;
         this.springAiToolAdapter = springAiToolAdapter;
         this.agentProperties = agentProperties;
+        this.conversation = new Conversation(contextManager.systemPrompt());
     }
 
     public String run(String userMessage) {

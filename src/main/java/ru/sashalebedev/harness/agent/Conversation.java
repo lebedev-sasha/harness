@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Conversation {
+
     private final String systemPrompt;
+
     public List<Message> messages = new ArrayList<>();
 
     public Conversation(String systemPrompt) {
